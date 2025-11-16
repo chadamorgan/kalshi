@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalshi Strategy Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card {
+            background-color: #1f2937; /* gray-800 */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 1.5rem; /* p-6 */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .input-label {
+            display: block;
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 500; /* medium */
+            color: #9ca3af; /* gray-400 */
+        }
+        .input-field {
+            background-color: #374151; /* gray-700 */
+            border: 1px solid #4b5563; /* gray-600 */
+            color: #ffffff; /* white */
+            font-size: 1rem; /* text-base */
+            border-radius: 0.375rem; /* rounded-md */
+            display: block;
+            width: 100%;
+            padding: 0.5rem; /* p-2 */
+            margin-top: 0.25rem; /* mt-1 */
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6; /* blue-500 */
+            box-shadow: 0 0 0 2px #1e40af; /* ring-blue-500 */
+        }
+        .input-field-readonly {
+            background-color: #4b5563; /* gray-600 */
+            border-color: #52525b; /* gray-500 */
+            color: #d1d5db; /* gray-300 */
+            cursor: not-allowed;
+        }
+        .output-label {
+            font-size: 0.875rem; /* text-sm */
+            color: #9ca3af; /* gray-400 */
+        }
+        .output-value {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600; /* semibold */
+            color: #ffffff; /* white */
+        }
+        .output-value-lg {
+            font-size: 1.875rem; /* text-3xl */
+            font-weight: 700; /* bold */
+            color: #10b981; /* green-500 */
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            font-size: 0.875rem; /* text-sm */
+            color: #d1d5db; /* gray-300 */
+            cursor: pointer;
+        }
+        .checkbox {
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0.5rem; /* mr-2 */
+            background-color: #374151; /* gray-700 */
+            border: 1px solid #4b5563; /* gray-600 */
+            border-radius: 0.25rem; /* rounded */
+            cursor: pointer;
+        }
+        .checkbox:checked {
+            background-color: #3b82f6; /* blue-500 */
+            border-color: #3b82f6; /* blue-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 min-h-screen p-4 md:p-8" onload="calculate()">
+
+    <div class="container mx-auto max-w-7xl">
+        <h1 class="text-3xl md:text-4xl font-bold text-center text-white mb-8">
+            Kalshi Strategy Calculator
+        </h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Card 1: Inputs -->
+            <div class="card lg:col-span-1 space-y-4">
+                <h2 class="text-2xl font-bold text-white">1. Trade Inputs</h2>
+                
+                <div>
+                    <label for="tradeName" class="input-label">Trade Name</label>
+                    <input type="text" id="tradeName" class="input-field" placeholder="e.g., 'Fed Rate Hike'" oninput="calculate()">
+                </div>
+                
+                <div>
+                    <label for="purchasePrice" class="input-label">Purchase Price / Contract</label>
+                    <input type="number" id="purchasePrice" class="input-field" value="0.30" step="0.01" min="0.01" max="0.99" oninput="calculate()">
+                </div>
+                
+                <div>
+                    <label for="quantity" class="input-label">Quantity of Contracts</label>
+                    <input type="number" id="quantity" class="input-field" value="100" step="1" min="1" oninput="calculate()">
+                </div>
+                
+                <!-- Core Calcs -->
+                <div class="pt-4 border-t border-gray-700 space-y-3">
+                    <h3 class="text-lg font-semibold text-white">Summary</h3>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Total Initial Cost:</span>
+                        <span id="totalCost" class="output-value text-red-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Qty to Hold (10%):</span>
+                        <span id="qtyHold" class="output-value">0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Qty to Sell (90%):</span>
+                        <span id="qtySell" class="output-value">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Strategy 1 - Break-Even -->
+            <div class="card lg:col-span-1 space-y-4">
+                <h2 class="text-2xl font-bold text-white">Strategy 1: Break-Even</h2>
+                <p class="text-sm text-gray-400">Sell 90% of contracts to cover 100% of your initial cost, leaving 10% as a "risk-free" position.</p>
+
+                <div class="text-center py-4">
+                    <label class="block text-sm font-medium text-blue-300">Target Sell Price (for 90%):</label>
+                    <div id="s1_targetPrice" class="output-value-lg text-blue-400">$0.00</div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-700 space-y-3">
+                    <h3 class="text-lg font-semibold text-white">Expected Outcome</h3>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Revenue from Sale:</span>
+                        <span id="s1_revenue" class="output-value text-green-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">P/L from Sale:</span>
+                        <span id="s1_profit" class="output-value">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Contracts Remaining:</span>
+                        <span id="s1_remaining" class="output-value">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Strategy 2 - Scaling Out -->
+            <div class="card lg:col-span-1 space-y-4">
+                <h2 class="text-2xl font-bold text-white">Strategy 2: Scaling Out</h2>
+                <p class="text-sm text-gray-400">Sell 90% in 3 chunks at 20%, 50%, and 80% ROI (based on purchase price).</p>
+
+                <div class="space-y-4">
+                    <!-- Target 1 -->
+                    <div class="border-b border-gray-700 pb-4">
+                        <label for="s2_price1" class="input-label">Target 1 (20% ROI)</label>
+                        <input type="number" id="s2_price1" class="input-field input-field-readonly" value="0.00" step="0.0001" readonly>
+                        <div class="flex justify-between text-sm mt-2">
+                            <span class="text-gray-400">Sell Qty: <span id="s2_qty1" class="text-white font-medium">0</span></span>
+                            <span class="text-gray-400">Live Revenue: <span id="s2_rev1" class="text-green-400 font-medium">$0.00</span></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-3">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="s2_sold1" class="checkbox" oninput="calculate()">
+                                Mark as Sold
+                            </label>
+                            <div>
+                                <label for="s2_actual_price1" class="input-label text-xs">Actual Sell Price:</label>
+                                <input type="number" id="s2_actual_price1" class="input-field p-1 text-sm" placeholder="e.g., 0.36" step="0.01" oninput="calculate()">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Target 2 -->
+                    <div class="border-b border-gray-700 pb-4">
+                        <label for="s2_price2" class="input-label">Target 2 (50% ROI)</label>
+                        <input type="number" id="s2_price2" class="input-field input-field-readonly" value="0.00" step="0.0001" readonly>
+                        <div class="flex justify-between text-sm mt-2">
+                            <span class="text-gray-400">Sell Qty: <span id="s2_qty2" class="text-white font-medium">0</span></span>
+                            <span class="text-gray-400">Live Revenue: <span id="s2_rev2" class="text-green-400 font-medium">$0.00</span></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-3">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="s2_sold2" class="checkbox" oninput="calculate()">
+                                Mark as Sold
+                            </label>
+                            <div>
+                                <label for="s2_actual_price2" class="input-label text-xs">Actual Sell Price:</label>
+                                <input type="number" id="s2_actual_price2" class="input-field p-1 text-sm" placeholder="e.g., 0.45" step="0.01" oninput="calculate()">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Target 3 -->
+                    <div class="pb-4">
+                        <label for="s2_price3" class="input-label">Target 3 (80% ROI)</label>
+                        <input type="number" id="s2_price3" class="input-field input-field-readonly" value="0.00" step="0.0001" readonly>
+                        <div class="flex justify-between text-sm mt-2">
+                            <span class="text-gray-400">Sell Qty: <span id="s2_qty3" class="text-white font-medium">0</span></span>
+                            <span class="text-gray-400">Live Revenue: <span id="s2_rev3" class="text-green-400 font-medium">$0.00</span></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-3">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="s2_sold3" class="checkbox" oninput="calculate()">
+                                Mark as Sold
+                            </label>
+                            <div>
+                                <label for="s2_actual_price3" class="input-label text-xs">Actual Sell Price:</label>
+                                <input type="number" id="s2_actual_price3" class="input-field p-1 text-sm" placeholder="e.g., 0.54" step="0.01" oninput="calculate()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Summary -->
+                <div class="pt-4 border-t border-gray-700 space-y-3">
+                    <h3 class="text-lg font-semibold text-white">Live P/L Tracking</h3>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Total Revenue from Sales:</span>
+                        <span id="s2_totalRevenue" class="output-value text-green-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Current P/L vs. Cost:</span>
+                        <span id="s2_totalProfit" class="output-value">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Contracts Remaining:</span>
+                        <span id="s2_remaining" class="output-value">0</span>
+                    </div>
+                </div>
+                
+                <!-- Potential Summary -->
+                <div class="pt-4 border-t border-gray-700 space-y-3 mt-4">
+                    <h3 class="text-lg font-semibold text-gray-400">Potential Outcome (if all targets hit)</h3>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Potential P/L from Sales:</span>
+                        <span id="s2_potentialProfit" class="output-value text-gray-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="output-label">Final Contracts Held:</span>
+                        <span id="s2_potentialRemaining" class="output-value text-gray-400">0</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            // Get Core Inputs
+            const price = parseFloat(document.getElementById('purchasePrice').value) || 0;
+            const qty = parseInt(document.getElementById('quantity').value) || 0;
+            
+            if (qty < 1 || price <= 0) {
+                // Reset if inputs are invalid
+                resetValues();
+                return;
+            }
+
+            // --- Core Calcs ---
+            const totalCost = price * qty;
+            const qtyHold = Math.floor(qty * 0.10);
+            const qtySell = qty - qtyHold; // 90%, handling rounding
+            
+            document.getElementById('totalCost').innerText = `-$${totalCost.toFixed(2)}`;
+            document.getElementById('qtyHold').innerText = qtyHold;
+            document.getElementById('qtySell').innerText = qtySell;
+
+            // --- Strategy 1: Break-Even ---
+            let s1_targetPrice = 0;
+            let s1_revenue = 0;
+            let s1_profit = 0;
+
+            if (qtySell > 0) {
+                s1_targetPrice = totalCost / qtySell;
+                s1_revenue = s1_targetPrice * qtySell;
+                s1_profit = s1_revenue - totalCost;
+
+                document.getElementById('s1_targetPrice').innerText = `$${s1_targetPrice.toFixed(4)}`;
+                document.getElementById('s1_revenue').innerText = `$${s1_revenue.toFixed(2)}`;
+                document.getElementById('s1_profit').innerText = `$${s1_profit.toFixed(2)}`;
+                document.getElementById('s1_remaining').innerText = qtyHold;
+            } else {
+                document.getElementById('s1_targetPrice').innerText = `$0.00`;
+                document.getElementById('s1_revenue').innerText = `$0.00`;
+                document.getElementById('s1_profit').innerText = `$0.00`;
+                document.getElementById('s1_remaining').innerText = qtyHold;
+            }
+
+
+            // --- Strategy 2: Scaling Out ---
+            const s2_qty1 = Math.floor(qty * 0.30);
+            const s2_qty2 = Math.floor(qty * 0.30);
+            const s2_qty3 = qtySell - s2_qty1 - s2_qty2; // 3rd chunk gets remainder
+            
+            // Calculate TARGET prices based on ROI
+            const s2_target_price1 = Math.min(price * 1.20, 0.99);
+            const s2_target_price2 = Math.min(price * 1.50, 0.99);
+            const s2_target_price3 = Math.min(price * 1.80, 0.99);
+
+            // Update Target Price input fields
+            document.getElementById('s2_price1').value = s2_target_price1.toFixed(4);
+            document.getElementById('s2_price2').value = s2_target_price2.toFixed(4);
+            document.getElementById('s2_price3').value = s2_target_price3.toFixed(4);
+            
+            // Update placeholders for "Actual" price fields
+            document.getElementById('s2_actual_price1').placeholder = s2_target_price1.toFixed(4);
+            document.getElementById('s2_actual_price2').placeholder = s2_target_price2.toFixed(4);
+            document.getElementById('s2_actual_price3').placeholder = s2_target_price3.toFixed(4);
+            
+            // Update Qty fields
+            document.getElementById('s2_qty1').innerText = s2_qty1;
+            document.getElementById('s2_qty2').innerText = s2_qty2;
+            document.getElementById('s2_qty3').innerText = s2_qty3;
+
+            // --- LIVE P/L TRACKING ---
+            
+            // Get checkbox states
+            const s2_sold1 = document.getElementById('s2_sold1').checked;
+            const s2_sold2 = document.getElementById('s2_sold2').checked;
+            const s2_sold3 = document.getElementById('s2_sold3').checked;
+            
+            // Get ACTUAL prices (or use target price as default if blank)
+            const s2_actual_price1 = parseFloat(document.getElementById('s2_actual_price1').value) || s2_target_price1;
+            const s2_actual_price2 = parseFloat(document.getElementById('s2_actual_price2').value) || s2_target_price2;
+            const s2_actual_price3 = parseFloat(document.getElementById('s2_actual_price3').value) || s2_target_price3;
+
+            // Calculate LIVE revenues
+            const s2_rev1 = s2_sold1 ? (s2_qty1 * s2_actual_price1) : 0;
+            const s2_rev2 = s2_sold2 ? (s2_qty2 * s2_actual_price2) : 0;
+            const s2_rev3 = s2_sold3 ? (s2_qty3 * s2_actual_price3) : 0;
+            
+            document.getElementById('s2_rev1').innerText = `$${s2_rev1.toFixed(2)}`;
+            document.getElementById('s2_rev2').innerText = `$${s2_rev2.toFixed(2)}`;
+            document.getElementById('s2_rev3').innerText = `$${s2_rev3.toFixed(2)}`;
+            
+            // Calculate LIVE totals
+            const s2_totalRevenue = s2_rev1 + s2_rev2 + s2_rev3;
+            const s2_totalProfit = s2_totalRevenue - totalCost;
+            
+            let qtySold = 0;
+            if (s2_sold1) qtySold += s2_qty1;
+            if (s2_sold2) qtySold += s2_qty2;
+            if (s2_sold3) qtySold += s2_qty3;
+            const s2_remaining = qty - qtySold;
+            
+            // Update LIVE summary
+            document.getElementById('s2_totalRevenue').innerText = `$${s2_totalRevenue.toFixed(2)}`;
+            document.getElementById('s2_totalProfit').innerText = `$${s2_totalProfit.toFixed(2)}`;
+            document.getElementById('s2_remaining').innerText = s2_remaining;
+            document.getElementById('s2_totalProfit').className = `output-value ${s2_totalProfit >= 0 ? 'text-green-400' : 'text-red-400'}`;
+
+            // --- POTENTIAL OUTCOME ---
+            const s2_potentialRevenue = (s2_qty1 * s2_target_price1) + (s2_qty2 * s2_target_price2) + (s2_qty3 * s2_target_price3);
+            const s2_potentialProfit = s2_potentialRevenue - totalCost;
+            
+            document.getElementById('s2_potentialProfit').innerText = `$${s2_potentialProfit.toFixed(2)}`;
+            document.getElementById('s2_potentialRemaining').innerText = qtyHold;
+            document.getElementById('s2_potentialProfit').className = `output-value ${s2_potentialProfit >= 0 ? 'text-green-400' : 'text-gray-400'}`;
+        }
+
+        function resetValues() {
+            document.getElementById('totalCost').innerText = `-$0.00`;
+            document.getElementById('qtyHold').innerText = '0';
+            document.getElementById('qtySell').innerText = '0';
+
+            document.getElementById('s1_targetPrice').innerText = `$0.00`;
+            document.getElementById('s1_revenue').innerText = `$0.00`;
+            document.getElementById('s1_profit').innerText = `$0.00`;
+            document.getElementById('s1_remaining').innerText = '0';
+
+            // Reset target prices and quantities
+            document.getElementById('s2_qty1').innerText = '0';
+            document.getElementById('s2_rev1').innerText = `$0.00`;
+            document.getElementById('s2_price1').value = '0.00';
+            document.getElementById('s2_qty2').innerText = '0';
+            document.getElementById('s2_rev2').innerText = `$0.00`;
+            document.getElementById('s2_price2').value = '0.00';
+            document.getElementById('s2_qty3').innerText = '0';
+            document.getElementById('s2_rev3').innerText = `$0.00`;
+            document.getElementById('s2_price3').value = '0.00';
+
+            // Reset tracking fields
+            document.getElementById('s2_sold1').checked = false;
+            document.getElementById('s2_sold2').checked = false;
+            document.getElementById('s2_sold3').checked = false;
+            document.getElementById('s2_actual_price1').value = '';
+            document.getElementById('s2_actual_price1').placeholder = '0.00';
+            document.getElementById('s2_actual_price2').value = '';
+            document.getElementById('s2_actual_price2').placeholder = '0.00';
+            document.getElementById('s2_actual_price3').value = '';
+            document.getElementById('s2_actual_price3').placeholder = '0.00';
+
+            // Reset live summary
+            document.getElementById('s2_totalRevenue').innerText = `$0.00`;
+            document.getElementById('s2_totalProfit').innerText = `$0.00`;
+            document.getElementById('s2_remaining').innerText = '0';
+            
+            // Reset potential summary
+            document.getElementById('s2_potentialProfit').innerText = `$0.00`;
+            document.getElementById('s2_potentialRemaining').innerText = '0';
+        }
+    </script>
+</body>
+</html>
